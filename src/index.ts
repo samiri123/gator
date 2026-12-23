@@ -1,8 +1,8 @@
 import { CommandsRegistry, registerCommand, runCommand } from "./command_registery";
+import { handlerRegister, handlerLogin, handlerReset } from "./commands/users";
 import { readConfig, setUser } from "./config";
-import { handlerLogin } from "./handler_login";
 
-function main() {
+async function main() {
   const commandsRegistry: CommandsRegistry = {};
   const args = process.argv;
   const commandsArgs = args.slice(2);
@@ -13,13 +13,15 @@ function main() {
   const cmdName = commandsArgs[0];
   const helperArgs = commandsArgs.slice(1);
   registerCommand(commandsRegistry, "login", handlerLogin);
+  registerCommand(commandsRegistry, "register", handlerRegister);
+  registerCommand(commandsRegistry, "reset", handlerReset);
   try {
-    runCommand(commandsRegistry, cmdName, ...helperArgs);  
+    await runCommand(commandsRegistry, cmdName, ...helperArgs);
+    process.exit(0);
   } catch (error) {
     console.log(`Something went wrong: ${(error as Error).message}`)
     process.exit(1);
   }
-  
 }
 
 main();
