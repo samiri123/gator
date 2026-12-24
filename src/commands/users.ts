@@ -1,5 +1,5 @@
-import { setUser } from "src/config";
-import { createUser, resetUsers } from "src/lib/db/queries/users";
+import { readConfig, setUser } from "src/config";
+import { createUser, getUsers, resetUsers } from "src/lib/db/queries/users";
 import { getUser } from "src/lib/db/queries/users";
 
 export async function handlerRegister(cmdName: string, ...args: string[]) {
@@ -37,5 +37,23 @@ export async function handlerReset(cmdName: string, ...args: string[]) {
     console.log("Reset of users table was successful");
   } catch (error) {
     throw new Error("User table reset didn't work.");
+  }
+}
+
+export async function handlerGetUsers(cmdName: string, ...args: string[]) {
+  try {
+    const users = await getUsers();
+    console.log();
+    for (const user of users) {
+      const currentUser = readConfig().currentUserName;
+      if (user.name === currentUser) {
+        console.log(`* ${user.name} (current)`);
+        continue;
+      }
+      console.log(`* ${user.name}`);
+    }
+    console.log();
+  } catch (error) {
+    throw new Error("Fetching of users was unseccessful.");
   }
 }
