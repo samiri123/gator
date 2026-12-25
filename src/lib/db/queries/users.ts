@@ -20,3 +20,8 @@ export async function resetUsers() {
 export async function getUsers() {
   return await db.select().from(users);
 }
+
+export async function getUserByID(id: string) {
+  const user = await db.select().from(users).where(eq(users.id, id));
+  return firstOrUndefined(user);
+}

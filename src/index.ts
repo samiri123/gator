@@ -1,5 +1,5 @@
 import { CommandsRegistry, registerCommand, runCommand } from "./command_registery";
-import { handlerAgg } from "./commands/feeds";
+import { handlerAddFeed, handlerAgg, handlerFeeds } from "./commands/feeds";
 import { handlerRegister, handlerLogin, handlerReset, handlerGetUsers } from "./commands/users";
 import { readConfig, setUser } from "./config";
 
@@ -18,11 +18,13 @@ async function main() {
   registerCommand(commandsRegistry, "reset", handlerReset);
   registerCommand(commandsRegistry, "users", handlerGetUsers);
   registerCommand(commandsRegistry, "agg", handlerAgg);
+  registerCommand(commandsRegistry, "addfeed", handlerAddFeed);
+  registerCommand(commandsRegistry, "feeds", handlerFeeds);
   try {
     await runCommand(commandsRegistry, cmdName, ...helperArgs);
     process.exit(0);
   } catch (error) {
-    console.log(`Something went wrong: ${(error as Error).message}`)
+    console.error(`Something went wrong: ${(error as Error).message}`)
     process.exit(1);
   }
 }

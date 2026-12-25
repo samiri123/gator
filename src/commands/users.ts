@@ -5,7 +5,7 @@ import { getUser } from "src/lib/db/queries/users";
 export async function handlerRegister(cmdName: string, ...args: string[]) {
   try {
     if (args.length === 0) {
-      throw new Error("register command expects one argument: username")
+      throw new Error(`usage: ${cmdName} <user_name>`)
     }
     const username = args[0];
     const user = await createUser(username);
@@ -20,7 +20,7 @@ export async function handlerRegister(cmdName: string, ...args: string[]) {
 
 export async function handlerLogin(cmdName: string, ...args: string[]) {
   if (args.length === 0) {
-    throw new Error("login command expects one argument: username")
+    throw new Error(`usage: ${cmdName} <user_name>`)
   }
   const username = args[0];
   const existingUser = await getUser(username);
