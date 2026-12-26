@@ -1,5 +1,5 @@
 import { CommandsRegistry, registerCommand, runCommand } from "./command_registery";
-import { handlerAddFeed, handlerAgg, handlerFeeds } from "./commands/feeds";
+import { handlerAddFeed, handlerAgg, handlerFeeds, handlerFollow, handlerFollowing } from "./commands/feeds";
 import { handlerRegister, handlerLogin, handlerReset, handlerGetUsers } from "./commands/users";
 import { readConfig, setUser } from "./config";
 
@@ -20,6 +20,8 @@ async function main() {
   registerCommand(commandsRegistry, "agg", handlerAgg);
   registerCommand(commandsRegistry, "addfeed", handlerAddFeed);
   registerCommand(commandsRegistry, "feeds", handlerFeeds);
+  registerCommand(commandsRegistry, "follow", handlerFollow);
+  registerCommand(commandsRegistry, "following", handlerFollowing);
   try {
     await runCommand(commandsRegistry, cmdName, ...helperArgs);
     process.exit(0);
