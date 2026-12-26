@@ -1,7 +1,7 @@
 import { CommandsRegistry, registerCommand, runCommand } from "./command_registery";
 import { handlerAddFeed, handlerAgg, handlerFeeds, handlerFollow, handlerFollowing } from "./commands/feeds";
 import { handlerRegister, handlerLogin, handlerReset, handlerGetUsers } from "./commands/users";
-import { readConfig, setUser } from "./config";
+import { middlewareLoggedIn } from "./middleware";
 
 async function main() {
   const commandsRegistry: CommandsRegistry = {};
@@ -18,15 +18,19 @@ async function main() {
   registerCommand(commandsRegistry, "reset", handlerReset);
   registerCommand(commandsRegistry, "users", handlerGetUsers);
   registerCommand(commandsRegistry, "agg", handlerAgg);
-  registerCommand(commandsRegistry, "addfeed", handlerAddFeed);
+  registerCommand(commandsRegistry, "addfeed", middlewareLoggedIn(handlerAddFeed));
   registerCommand(commandsRegistry, "feeds", handlerFeeds);
-  registerCommand(commandsRegistry, "follow", handlerFollow);
-  registerCommand(commandsRegistry, "following", handlerFollowing);
+  registerCommand(commandsRegistry, "follow", middlewareLoggedIn(handlerFollow));
+  registerCommand(commandsRegistry, "following", middlewareLoggedIn(handlerFollowing));
   try {
     await runCommand(commandsRegistry, cmdName, ...helperArgs);
     process.exit(0);
   } catch (error) {
-    console.error(`Something went wrong: ${(error as Error).message}`)
+    if (error instanceof Error) {
+      console.error(`Error running command ${cmdName}: ${error.message}`);
+    } else {
+      console.error(`Error running command ${cmdName}: ${error}`);
+    }
     process.exit(1);
   }
 }

@@ -1,5 +1,5 @@
 import { readConfig } from "src/config";
-import { fetchFeed } from "src/feeds";
+import { fetchFeed } from "src/lib/api/feeds";
 import { createFeed, getFeeds, getFeedsByUrl } from "src/lib/db/queries/feeds";
 import { getUser, getUserByID } from "src/lib/db/queries/users";
 import { printFeed } from "./utils";
@@ -14,19 +14,17 @@ export async function handlerAgg(cmdName: string, ...args: string[]) {
   console.log(JSON.stringify(rssFeed));
 }
 
-export async function handlerAddFeed(cmdName: string, ...args: string[]) {
+export async function handlerAddFeed(cmdName: string, user: User, ...args: string[]) {
   try {
     if (args.length !== 2) {
       throw new Error(`Usage: ${cmdName} <feed_name> <feed_url>`);
     }
     const [name, url] = args;
-    const currentUserName = readConfig().currentUserName;
-    const user = await getUser(currentUserName);
     const feed = await createFeed(name, url, user?.id as string);
     if (!feed) {
       throw new Error(`Feed '${feed}' not found`);
     }
-    const feedFollow = await createFeedFollow(user?.id as string, feed.id);
+    await createFeedFollow(user?.id as string, feed.id);
     console.log(`User ${user?.name} now follows the feed ${feed.name}`);
     printFeed(feed, user as User);
   } catch (error) {
@@ -62,7 +60,7 @@ export async function handlerFeeds(cmdName: string, ...args: string[]) {
   }
 }
 
-export async function handlerFollow(cmdName: string, ...args: string[]) {
+export async function handlerFollow(cmdName: string, user: User, ...args: string[]) {
   try {
     if (args.length === 0) {
       throw new Error(`Usage: ${cmdName} <feed_url>`);
@@ -72,25 +70,21 @@ export async function handlerFollow(cmdName: string, ...args: string[]) {
     if (!feed) {
       throw new Error(`Feed with the url '${url}' cann't be followed`);
     }
-    const currentUserName = readConfig().currentUserName;
-    const user = await getUser(currentUserName);
     await createFeedFollow(user?.id as string, feed.id);
-    console.log(`Feed '${feed.name}' was followed by user ${currentUserName}`);
+    console.log(`Feed '${feed.name}' was followed by user ${user.name}`);
     console.log();
   } catch (error) {
     throw new Error(`Feed could not be followed: ${(error as Error).message}`);
   }
 }
 
-export async function handlerFollowing(cmdName: string, ...args: string[]) {
+export async function handlerFollowing(cmdName: string, user: User, ...args: string[]) {
   try {
-    const currentUserName = readConfig().currentUserName;
-    const user = await getUser(currentUserName);
     const followedFeeds = await getFeedFollowsForUser(user?.id as string);
     if (followedFeeds.length === 0) {
-      console.log(`Currently no feeds are followed by user _${currentUserName}_`);
+      console.log(`Currently no feeds are followed by user _${user.name}_`);
     }
-    console.log(`User _${currentUserName}_ follows the following feeds:`);
+    console.log(`User _${user.name}_ follows the following feeds:`);
     for (const feedFollow of followedFeeds) {
       console.log(`* ${feedFollow.feedName}`);
     }

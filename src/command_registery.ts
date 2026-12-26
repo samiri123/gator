@@ -1,3 +1,5 @@
+import { CommandHandler } from "./command_handler";
+
 export type CommandsRegistry = Record<string, CommandHandler>;
 
 export function registerCommand(registry: CommandsRegistry, cmdName: string, handler: CommandHandler) {
