@@ -1,19 +1,13 @@
-import { readConfig } from "src/config";
-import { fetchFeed } from "src/lib/api/feeds";
-import { createFeed, getFeeds, getFeedsByUrl } from "src/lib/db/queries/feeds";
-import { getUser, getUserByID } from "src/lib/db/queries/users";
-import { printFeed } from "./utils";
-import { User } from "src/lib/db/schema";
 import {
   createFeedFollow,
   deleteFeedFollow,
   getFeedFollowsForUser,
 } from "src/lib/db/queries/feed_follows";
+import { createFeed, getFeeds, getFeedsByUrl } from "src/lib/db/queries/feeds";
+import { getUserByID } from "src/lib/db/queries/users";
+import { User } from "src/lib/db/schema";
+import { printFeed } from "./utils";
 
-export async function handlerAgg(cmdName: string, ...args: string[]) {
-  const rssFeed = await fetchFeed("https://www.wagslane.dev/index.xml");
-  console.log(JSON.stringify(rssFeed));
-}
 
 export async function handlerAddFeed(
   cmdName: string,

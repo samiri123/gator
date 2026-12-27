@@ -13,7 +13,7 @@ const RSSFeedSchema = z.object({
     title: z.string().min(1),
     link: z.httpUrl(),
     description: z.string().min(1),
-    item: z.preprocess(
+    items: z.preprocess(
       (val) => {
         if (!val) return [];
         return Array.isArray(val) ? val : [val];

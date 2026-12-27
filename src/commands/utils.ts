@@ -8,3 +8,27 @@ export function printFeed(feed: Feed, user: User) {
   console.log(`* URL:           ${feed.url}`);
   console.log(`* User:          ${user.name}`);
 }
+
+export function parseDuration(durationStr: string) {
+  const regex = /^(\d+)(ms|s|m|h)$/;
+  const match = durationStr.match(regex);
+  if (!match) {
+    throw new Error(`Invalid duration format: "${durationStr}". Expected format like "500ms", "1s", "5m", or "1h".`);
+  }
+  const value = parseInt(match[1], 10);
+  const unit = match[2];
+
+  const multipliers: Record<string, number> = {
+    ms: 1,
+    s: 1000,
+    m: 60_000,
+    h: 3_600_000,
+  };
+  return value * multipliers[unit];
+}
+
+export function handleError(err: unknown) {
+  console.error(
+    `Error scraping feeds: ${err instanceof Error ? err.message : err}`,
+  );
+}
