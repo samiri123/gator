@@ -44,3 +44,13 @@ export async function getFeedFollowsForUser(
     .innerJoin(users, eq(feedFollows.userId, userId))
     .innerJoin(feeds, eq(feedFollows.feedId, feeds.id));
 }
+
+export async function deleteFeedFollow(user_id: string, feed_id: string) {
+  const result = await db
+    .delete(feedFollows)
+    .where(
+      and(eq(feedFollows.userId, user_id), eq(feedFollows.feedId, feed_id)),
+    )
+    .returning();
+  return result;
+}
