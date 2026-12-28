@@ -1,6 +1,7 @@
-import { getNextFeedToFetch, markFeedFetched } from "src/lib/db/queries/feeds";
-import { handleError, parseDuration } from "./utils";
 import { fetchFeed } from "src/lib/api/feeds";
+import { getNextFeedToFetch, markFeedFetched } from "src/lib/db/queries/feeds";
+import { createPost } from "src/lib/db/queries/posts";
+import { handleError, parseDuration } from "./utils";
 
 export async function handlerAgg(cmdName: string, ...args: string[]) {
   if (args.length === 0) {
@@ -22,7 +23,7 @@ export async function handlerAgg(cmdName: string, ...args: string[]) {
   });
 }
 
-export async function scrapeFeeds() {
+async function scrapeFeeds() {
   const feed = await getNextFeedToFetch();
   if (!feed) {
     console.log("No new feeds available");
@@ -37,8 +38,14 @@ export async function scrapeFeeds() {
   if (!markedFeed) {
     throw new Error(`Feed with the url ${feed.url} could not be marked`);
   }
-  for (const feed of fetchedFeed.channel.items) {
-    console.log(`* ${feed.title}`);
+  for (const post of fetchedFeed.channel.items) {
+    const result = await createPost(feed.id, post);
+    const title = result.title;
+    if (!result) {
+      console.log(`Post with the title ${title} could not be added to the DB.`);
+      return;
+    }
+    console.log(`Found post: %s`, title);
   }
   console.log(
     `Feed ${feed.name} collected, ${fetchedFeed.channel.items.length} posts found`,

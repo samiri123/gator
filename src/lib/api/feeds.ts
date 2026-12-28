@@ -5,7 +5,7 @@ const RSSItemSchema = z.object({
   title: z.string().min(1),
   link: z.httpUrl(),
   description: z.string().min(1),
-  pubDate: z.string(),
+  pubDate: z.coerce.date(),
 });
 
 const RSSFeedSchema = z.object({
@@ -29,8 +29,8 @@ const RSSFeedSchema = z.object({
   }),
 });
 
-type RSSItem = z.infer<typeof RSSItemSchema>;
-type RSSFeed = z.infer<typeof RSSFeedSchema>;
+export type RSSItem = z.infer<typeof RSSItemSchema>;
+export type RSSFeed = z.infer<typeof RSSFeedSchema>;
 
 export async function fetchFeed(fetchURL: string): Promise<RSSFeed> {
   try {

@@ -43,9 +43,28 @@ export const feedFollows = pgTable(
   (table) => [unique().on(table.userId, table.feedId)],
 );
 
+export const posts = pgTable("posts", {
+  id: uuid("id").primaryKey().defaultRandom().notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at")
+    .notNull()
+    .$onUpdate(() => new Date()),
+  title: text("title").notNull(),
+  url: text("url").notNull(),
+  description: text("description"),
+  publishedAt: timestamp("published_at"),
+  feedId: uuid("feed_id")
+    .notNull()
+    .references(() => feeds.id, { onDelete: "cascade" }),
+});
+
 export type User = typeof users.$inferSelect;
 export type Feed = typeof feeds.$inferSelect;
-export type FeedFoolows = Omit<typeof feedFollows.$inferInsert, "userId" | "feedId"> & {
-  userName: string,
-  feedName: string
-}
+export type FeedFoolows = Omit<
+  typeof feedFollows.$inferInsert,
+  "userId" | "feedId"
+> & {
+  userName: string;
+  feedName: string;
+};
+export type Post = typeof posts.$inferSelect & { feedName: string };

@@ -1,4 +1,4 @@
-import { Feed, User } from "src/lib/db/schema";
+import { Feed, Post, User } from "src/lib/db/schema";
 
 export function printFeed(feed: Feed, user: User) {
   console.log(`* ID:            ${feed.id}`);
@@ -31,4 +31,14 @@ export function handleError(err: unknown) {
   console.error(
     `Error scraping feeds: ${err instanceof Error ? err.message : err}`,
   );
+}
+
+export function printPost(post: Post) {
+  console.log(`* Title:            ${post.title}`);
+  console.log(`* Published:       ${post.publishedAt}`);
+  console.log(`* Created:       ${post.createdAt}`);
+  console.log(`* Updated:       ${post.updatedAt}`);
+  console.log(`* Description:          ${post.description}`);
+  console.log(`* URL:           ${post.url}`);
+  console.log(`* Feed:           ${post.feedName}`);
 }
