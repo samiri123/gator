@@ -31,18 +31,19 @@ export async function createFeedFollow(
 
 export async function getFeedFollowsForUser(
   userId: string,
-): Promise<FeedFoolows[]> {
+) {
   return await db
     .select({
       id: feedFollows.id,
       createdAt: feedFollows.createdAt,
       updatedAt: feedFollows.updatedAt,
-      userName: users.name,
+      userId: feedFollows.userId,
+      feedId: feedFollows.feedId,
       feedName: feeds.name,
     })
     .from(feedFollows)
-    .innerJoin(users, eq(feedFollows.userId, userId))
-    .innerJoin(feeds, eq(feedFollows.feedId, feeds.id));
+    .innerJoin(feeds, eq(feedFollows.feedId, feeds.id))
+    .where(eq(feedFollows.userId, userId));
 }
 
 export async function deleteFeedFollow(user_id: string, feed_id: string) {

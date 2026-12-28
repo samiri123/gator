@@ -36,6 +36,13 @@
       "when": 1798455352984,
       "tag": "0004_curvy_korath",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798464623850,
+      "tag": "0005_superb_paladin",
+      "breakpoints": true
     }
   ]
 }

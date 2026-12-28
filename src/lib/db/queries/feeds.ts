@@ -29,6 +29,6 @@ export async function markFeedFetched(feed_id: string) {
 }
 
 export async function getNextFeedToFetch() {
-  const feed = await db.select().from(feeds).orderBy(sql`${feeds.lastFetchedAt} ASC NULL FIRST`);
+  const feed = await db.select().from(feeds).orderBy(sql`${feeds.lastFetchedAt} asc nulls first`).limit(1);
   return firstOrUndefined(feed);
 } 

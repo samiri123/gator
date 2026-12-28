@@ -4,3 +4,8 @@ export function firstOrUndefined<T>(items: T[]) {
   }
   return items[0];
 }
+
+export function parseDate(s?: string): Date | null {
+  const d = new Date(s ?? "");
+  return isNaN(d.getTime()) ? null : d;
+}

@@ -50,7 +50,7 @@ export const posts = pgTable("posts", {
     .notNull()
     .$onUpdate(() => new Date()),
   title: text("title").notNull(),
-  url: text("url").notNull(),
+  url: text("url").notNull().unique(),
   description: text("description"),
   publishedAt: timestamp("published_at"),
   feedId: uuid("feed_id")

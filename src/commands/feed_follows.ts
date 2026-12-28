@@ -30,7 +30,8 @@ export async function handlerFollowing(
 ) {
   const followedFeeds = await getFeedFollowsForUser(user.id);
   if (followedFeeds.length === 0) {
-    console.log(`Currently no feeds are followed by user _${user.name}_`);
+    console.log(`Currently no feeds are followed by user ${user.name}`);
+    return;
   }
   console.log(`User _${user.name}_ follows the following feeds:`);
   for (const feedFollow of followedFeeds) {

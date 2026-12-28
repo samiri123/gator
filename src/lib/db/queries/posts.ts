@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { RSSItem } from "src/lib/api/feeds";
 import { db } from "..";
 import { feedFollows, feeds, posts } from "../schema";
+import { parseDate } from "./utils";
 
 export async function createPost(feedsId: string, post: RSSItem) {
   const [result] = await db
@@ -11,8 +12,9 @@ export async function createPost(feedsId: string, post: RSSItem) {
       title: post.title,
       url: post.link,
       description: post.description,
-      publishedAt: post.pubDate,
+      publishedAt: parseDate(post.pubDate),
     })
+    .onConflictDoNothing({ target: posts.url })
     .returning();
   return result;
 }

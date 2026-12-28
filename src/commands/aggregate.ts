@@ -30,22 +30,21 @@ async function scrapeFeeds() {
     return;
   }
   console.log("Found a feed to fetch!");
-  const fetchedFeed = await fetchFeed(feed.url);
-  if (!fetchedFeed) {
-    throw new Error(`Feed with the url ${feed.url} could not be fetched`);
-  }
   const markedFeed = await markFeedFetched(feed.id);
   if (!markedFeed) {
     throw new Error(`Feed with the url ${feed.url} could not be marked`);
   }
+  const fetchedFeed = await fetchFeed(feed.url);
+  if (!fetchedFeed) {
+    throw new Error(`Feed with the url ${feed.url} could not be fetched`);
+  }
   for (const post of fetchedFeed.channel.items) {
     const result = await createPost(feed.id, post);
-    const title = result.title;
     if (!result) {
-      console.log(`Post with the title ${title} could not be added to the DB.`);
-      return;
+      console.log(`Post could not be added to the DB.`);
+      continue;
     }
-    console.log(`Found post: %s`, title);
+    console.log(`Found post: %s`, result.title);
   }
   console.log(
     `Feed ${feed.name} collected, ${fetchedFeed.channel.items.length} posts found`,
